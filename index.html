@@ -1,20 +1,404 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PakCart | Online Store</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}.top{background:#102b50;color:white;text-align:center;padding:9px;font-size:13px}header{background:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}.logo{font-size:26px;font-weight:bold;color:#153e75}.logo span{color:#e7a52d}button,a{cursor:pointer}button{border:0;border-radius:9px;padding:11px 14px;font-weight:bold}.cart{background:#153e75;color:white}.wrap{max-width:1100px;margin:auto;padding:18px}.hero{background:linear-gradient(110deg,#102b50,#1d6091);color:white;padding:38px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}.hero h1{font-size:40px;margin:0 0 12px}.hero p{line-height:1.5}.hero a{display:inline-block;background:#f3b33d;color:#172033;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:bold}.watch{font-size:100px}.trust{display:flex;justify-content:space-around;background:white;margin:16px 0;padding:16px;border-radius:12px;font-size:13px;font-weight:bold}.tools{display:flex;gap:10px;margin:20px 0}.tools input,.tools select{padding:12px;border:1px solid #ccd3df;border-radius:8px;background:white}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:white;border-radius:14px;overflow:hidden}.pic{height:170px;background:#e6edf5;display:grid;place-items:center;font-size:75px}.info{padding:14px}.info h3{margin:5px 0}.price{font-size:18px;color:#153e75;font-weight:bold}.desc{font-size:13px;color:#687386;min-height:35px}.add{background:#153e75;color:white;width:100%}.about{background:white;padding:20px;border-radius:14px;margin:25px 0;line-height:1.6}footer{background:#102b50;color:white;padding:25px;text-align:center}.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:center;justify-content:center;padding:15px}.box{background:white;padding:20px;border-radius:15px;width:min(500px,100%);max-height:90vh;overflow:auto}.field{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd3df;border-radius:8px}.wa{background:#168b4b;color:white;width:100%}.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:30px}.watch{font-size:65px}.trust{gap:8px;flex-wrap:wrap}.pic{height:130px}.info{padding:10px}}@media(max-width:390px){.grid{grid-template-columns:1fr}}
-</style></head><body><div class="top">Pakistan-wide orders • WhatsApp shopping • Delivery details confirmed before dispatch</div><header><div class="logo">Pak<span>Cart</span></div><button class="cart" onclick="showCart()">🛒 Cart (<b id="count">0</b>)</button></header><main class="wrap"><section class="hero"><div><h1>Smart shopping<br>starts here.</h1><p>Watches and everyday mobile accessories.<br>Choose your products and order on WhatsApp.</p><a href="#shop">Shop now</a></div><div class="watch">⌚</div></section><div class="trust"><span>🚚 Pakistan-wide delivery</span><span>💬 WhatsApp orders</span><span>✓ Order confirmation</span></div><h2 id="shop">Shop products</h2><div class="tools"><input id="search" placeholder="Search products" oninput="render()"><select id="cat" onchange="render()"><option>All</option><option>Watches</option><option>Mobile Accessories</option></select></div><div class="grid" id="items"></div><section class="about"><h2>About PakCart</h2>Browse products, add them to your cart, and send your order through WhatsApp. We will confirm stock, delivery charges and payment method before dispatch.<p><b>Important:</b> Sample products and prices are placeholders. Replace them with your real stock and prices before sharing your store.</p></section></main><footer>PakCart • Contact and orders through WhatsApp</footer><div class="modal" id="modal"><div class="box"><div style="display:flex;justify-content:space-between"><h2>Your cart</h2><button onclick="hideCart()">✕</button></div><div id="cart"></div><h3 id="total">Total: Rs. 0</h3><label>Name</label><input class="field" id="name" placeholder="Your name"><label>Delivery address / city</label><textarea class="field" id="address" placeholder="Your address"></textarea><label>Phone</label><input class="field" id="phone" placeholder="03XXXXXXXXX"><button class="wa" onclick="send()">Send order on WhatsApp</button><p style="font-size:12px;color:#687386">Order is sent only after you press Send in WhatsApp and the seller confirms it.</p></div></div>
-<script>
-const WHATSAPP_NUMBER="923XXXXXXXXX"; // Replace Xs with your WhatsApp number, Pakistan format, no + or spaces.
-const products=[
-{id:1,n:"Classic Analog Watch",c:"Watches",p:1500,e:"⌚",d:"Sample item. Update product details."},
-{id:2,n:"Modern Dial Watch",c:"Watches",p:1800,e:"🕰️",d:"Sample item. Update product details."},
-{id:3,n:"Minimal Analog Watch",c:"Watches",p:2000,e:"⌚",d:"Sample item. Update product details."},
-{id:4,n:"Charging Cable",c:"Mobile Accessories",p:450,e:"🔌",d:"Sample accessory. Update details."},
-{id:5,n:"Mobile Cover",c:"Mobile Accessories",p:350,e:"📱",d:"Sample accessory. Update details."},
-{id:6,n:"Tempered Glass",c:"Mobile Accessories",p:250,e:"🛡️",d:"Sample accessory. Update details."}];
-let cart=[];const rs=n=>"Rs. "+n.toLocaleString("en-PK");
-function render(){let q=document.getElementById("search").value.toLowerCase(),c=document.getElementById("cat").value;let a=products.filter(x=>(c==="All"||x.c===c)&&x.n.toLowerCase().includes(q));document.getElementById("items").innerHTML=a.map(x=>`<article class="card"><div class="pic">${x.e}</div><div class="info"><small>${x.c}</small><h3>${x.n}</h3><div class="price">${rs(x.p)}</div><p class="desc">${x.d}</p><button class="add" onclick="add(${x.id})">Add to cart</button></div></article>`).join("")||"No products found"}
-function add(id){let x=cart.find(i=>i.id===id);x?x.q++:cart.push({id,q:1});document.getElementById("count").textContent=cart.reduce((s,x)=>s+x.q,0);alert("Added to cart")}
-function showCart(){document.getElementById("modal").style.display="flex";draw()}function hideCart(){document.getElementById("modal").style.display="none"}
-function draw(){let total=0;document.getElementById("cart").innerHTML=cart.map(x=>{let p=products.find(y=>y.id===x.id);total+=p.p*x.q;return `<div class="line"><span>${p.n} × ${x.q}</span><b>${rs(p.p*x.q)}</b></div>`}).join("")||"Cart is empty";document.getElementById("total").textContent="Total: "+rs(total)}
-function send(){if(!cart.length)return alert("Cart is empty");if(WHATSAPP_NUMBER.includes("X"))return alert("Website owner: add your WhatsApp number in the code first.");let total=0,lines=cart.map(x=>{let p=products.find(y=>y.id===x.id);total+=p.p*x.q;return `${p.n} x ${x.q} = ${rs(p.p*x.q)}`}).join("\n");let msg=`PakCart order\n${lines}\nTotal: ${rs(total)}\nName: ${document.getElementById("name").value}\nAddress: ${document.getElementById("address").value}\nPhone: ${document.getElementById("phone").value}`;location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg)}
-render();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+     <meta name="google-site-verification" content="C2JBXP3FDHnSAzTGZG57pMYaQRBTiuJYygxP2fYOg_0" />
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TechWorld - Smart Gadgets</title>
+
+    <!-- CSS File -->
+    <link rel="stylesheet" href="style3.css">
+     <meta name="google-site-verification" content="ebp_Zt7HxqmRI2P1kpkhfGkhFohgf80T_gUL8-lHryE" />
+
+    <!-- JavaScript File -->
+    <script src="script.js" defer></script>
+
+    <!-- PRAKASH TECH WORLD: CINEMATIC INTRO STYLE -->
+    <style>
+        #ptw-cinematic-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #020817;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 700ms ease, visibility 700ms ease;
+        }
+
+        #ptw-cinematic-intro.ptw-intro-finished {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #ptw-cinematic-intro img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            animation: ptw-cinematic-zoom 3s cubic-bezier(.22,.61,.36,1) both;
+            will-change: transform;
+        }
+
+        @keyframes ptw-cinematic-zoom {
+            from { transform: scale(1); }
+            to   { transform: scale(1.045); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #ptw-cinematic-intro img { animation: none; }
+            #ptw-cinematic-intro { transition: none; }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- PRAKASH TECH WORLD: 3-SECOND INTRO -->
+    <div id="ptw-cinematic-intro" aria-label="Prakash Tech World intro">
+        <img
+            src="assets/prakash-tech-world-banner.png"
+            alt="Prakash Tech World"
+            fetchpriority="high"
+        >
+    </div>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+
+        <div>🚚 Free Shipping Above Rs. 5000</div>
+
+        <div>🛡️ Secure Shopping</div>
+
+        <div>↩️ Easy Returns</div>
+
+    </div>
+
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div class="logo">
+
+            <h1>Tech<span>World</span></h1>
+
+            <p>Smart Gadgets. Better Life.</p>
+
+        </div>
+
+
+        <!-- SEARCH BAR -->
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search for products..."
+            >
+
+            <button id="searchBtn">🔍</button>
+
+        </div>
+
+    </header>
+
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <a href="index.html">Home</a>
+<a href="cart.html" class="cart-link">
+    🛒 Cart (<span id="cartCount">0</span>)
+</a>
+        <a href="#categories">Categories</a>
+
+        <a href="#products">Mobiles</a>
+
+        <a href="#products">Headphones</a>
+
+        <a href="#products">Chargers</a>
+
+        <a href="#products">Smart Watches</a>
+
+        <a href="#products">Accessories</a>
+
+        <a href="#deals">Deals</a>
+
+    </nav>
+
+
+    <!-- HERO BANNER -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Upgrade Your
+                <span>Style</span>
+                <br>
+                With Latest Gadgets!
+            </h1>
+
+            <p>
+                Smart Accessories | Better Performance
+            </p>
+
+            <a href="#products" class="shop-btn">
+                Shop Now →
+            </a>
+
+        </div>
+
+
+        <div class="hero-images">
+
+            <img src="phone.jpg" alt="Smartphone">
+
+            <img src="headphones.jpg" alt="Headphones">
+
+            <img src="smartwatch.jpg" alt="Smart Watch">
+
+        </div>
+
+
+        <div class="sale-badge">
+
+            <p>UP TO</p>
+
+            <h2>70%</h2>
+
+            <p>OFF</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SERVICES -->
+    <section class="services">
+
+        <div class="service-box">
+
+            <h2>🚚</h2>
+
+            <h3>Free Shipping</h3>
+
+            <p>On Selected Orders</p>
+
+        </div>
+
+
+        <div class="service-box">
+
+            <h2>🛡️</h2>
+
+            <h3>Secure Shopping</h3>
+
+            <p>Safe Shopping Experience</p>
+
+        </div>
+
+
+        <div class="service-box">
+
+            <h2>📦</h2>
+
+            <h3>Easy Returns</h3>
+
+            <p>7 Days Return Policy</p>
+
+        </div>
+
+
+        <div class="service-box">
+
+            <h2>🎧</h2>
+
+            <h3>Customer Support</h3>
+
+            <p>We're Here To Help</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORIES -->
+    <section class="categories-section" id="categories">
+
+        <h2>Popular Categories</h2>
+
+        <div class="categories-container">
+
+            <div class="category-card">
+                <img src="phone.jpg" alt="Mobiles">
+                <h3>Mobiles</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="headphones.jpg" alt="Headphones">
+                <h3>Headphones</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="charger.jpg" alt="Chargers">
+                <h3>Chargers</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="smartwatch.jpg" alt="Smart Watches">
+                <h3>Smart Watches</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="cover.jpg" alt="Mobile Covers">
+                <h3>Mobile Covers</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="powerbank.jpg" alt="Power Banks">
+                <h3>Power Banks</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="speaker.jpg" alt="Speakers">
+                <h3>Speakers</h3>
+            </div>
+
+            <div class="category-card">
+                <img src="cable.jpg" alt="Accessories">
+                <h3>Accessories</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRODUCTS -->
+    <section class="products-section" id="products">
+
+        <h2>Top Products</h2>
+
+        <div class="products-container" id="productGrid">
+
+            <!-- JavaScript will add 10 products here -->
+
+        </div>
+
+    </section>
+
+
+    <!-- DEALS -->
+    <section class="deals-section" id="deals">
+
+        <div class="deal-box">
+
+            <h2>Best Deals</h2>
+
+            <h3>Up To 50% OFF</h3>
+
+            <a href="#products">Shop Now</a>
+
+        </div>
+
+
+        <div class="deal-box">
+
+            <h2>Smart Watches</h2>
+
+            <h3>Latest Collection</h3>
+
+            <a href="#products">Shop Now</a>
+
+        </div>
+
+
+        <div class="deal-box">
+
+            <h2>Mobile Accessories</h2>
+
+            <h3>Best Prices</h3>
+
+            <a href="#products">Shop Now</a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div>
+
+            <h2>Tech<span>World</span></h2>
+
+            <p>Your World of Technology.</p>
+
+        </div>
+
+
+        <div>
+
+            <h3>Quick Links</h3>
+
+            <a href="index.html">Home</a>
+
+            <a href="#categories">Categories</a>
+
+            <a href="#products">Products</a>
+
+        </div>
+
+
+        <div>
+
+            <h3>Customer Support</h3>
+
+            <p>Pakistan</p>
+
+            <p>Contact details coming soon</p>
+
+        </div>
+
+    </footer>
+
+
+    <div class="copyright">
+
+        © 2026 TechWorld. All Rights Reserved.
+
+    </div>
+
+    <!-- CLOSE INTRO AFTER 3 SECONDS -->
+    <script>
+        (function () {
+            var intro = document.getElementById("ptw-cinematic-intro");
+            if (!intro) return;
+
+            window.setTimeout(function () {
+                intro.classList.add("ptw-intro-finished");
+
+                window.setTimeout(function () {
+                    if (intro.parentNode) {
+                        intro.parentNode.removeChild(intro);
+                    }
+                }, 750);
+            }, 3000);
+        })();
+    </script>
+
+</body>
+
+</html>
